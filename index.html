@@ -60,6 +60,8 @@ button{font:inherit;cursor:pointer}
 #hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;pointer-events:none;transition:opacity .4s}
 body.busy #hint,body.busy #hud{opacity:0;pointer-events:none}
 #txt{background:rgba(43,27,42,.82);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font:600 14px Fredoka,sans-serif;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+#resBtn{position:fixed;top:16px;right:16px;z-index:20;background:var(--lime);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;font:700 16px Fredoka,sans-serif;box-shadow:3px 3px 0 var(--mag);min-height:44px}
+body.busy #resBtn{opacity:0;pointer-events:none}
 #found{background:var(--lime);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font:700 14px Fredoka,sans-serif}
 #mTab{display:none;background:var(--lime)!important;color:var(--ink)!important;border-color:var(--ink)!important}
 @media (max-aspect-ratio:21/20){#mTab{display:inline-block}#hint{display:none}}
@@ -349,8 +351,9 @@ body.busy #hint,body.busy #hud{opacity:0;pointer-events:none}
 </div></div></div>
 
 <div id="tip"></div>
-<div id="hint">tip: hover around the room, everything that glows is clickable (click anywhere for music)</div>
-<div id="hud"><span id="found"></span><button id="mus" aria-pressed="true">music: on</button><button id="snd" aria-pressed="true">sfx: on</button><button id="mTab">open the tablet</button><a id="txt" href="/resume.html">text version</a></div>
+<button id="resBtn" aria-label="Open my resume">resume</button>
+<div id="hint">tip: hover around the room, everything that glows is clickable </div>
+<div id="hud"><span id="found"></span><button id="mus" aria-pressed="false">music: off</button><button id="snd" aria-pressed="true">sfx: on</button><button id="mTab">open the tablet</button><a id="txt" href="/resume.html">text version</a></div>
 
 <style>
 #tabWrap{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:12px;pointer-events:none;opacity:0;transition:opacity .35s}
@@ -579,7 +582,7 @@ const FITS=[
 ];
 const PH='<span class="ph">placeholder: send me yours</span>';
 const BODY={
-resume:`<h3>Education</h3><div class="job"><b>University of North Carolina at Chapel Hill</b><span>B.S. Data Science, Advanced AI &amp; ML concentration, Statistics minor · Aug 2024 – May 2028</span><div class="stat"><div><b>3.83</b>GPA</div><div><b>3.96</b>major GPA</div></div></div>
+resume:`<p><a class="go" style="display:inline-flex;align-items:center;text-decoration:none" href="https://akshitapadala.dev/Akshita_Padala_Resume.pdf">Download my resume (PDF)</a></p><h3>Education</h3><div class="job"><b>University of North Carolina at Chapel Hill</b><span>B.S. Data Science, Advanced AI &amp; ML concentration, Statistics minor · Aug 2024 – May 2028</span><div class="stat"><div><b>3.83</b>GPA</div><div><b>3.96</b>major GPA</div></div></div>
 <h3>Experience</h3>
 <div class="job"><b>Data Engineer Intern · Fidelity Investments</b><span>June – Aug 2026 · Durham, NC</span><ul><li>Built a Python data quality framework on Snowflake, AWS S3 and Control-M that validates enterprise ETL pipelines across <b>86 tables</b> against metadata-driven rules</li><li>Designed SQL reconciliation workflows for fact and dimension tables, cutting manual reconciliation effort by an estimated <b>80%</b></li><li>Built Power BI dashboards for pipeline health so engineers find ETL issues in <b>2 hours instead of 20</b></li></ul><img src="img/wall-fidelity.jpg" alt="Akshita with the Fidelity intern class" style="display:block;width:100%;max-width:420px;margin-top:12px;border:6px solid #fff;box-shadow:0 4px 12px rgba(43,27,42,.25)" loading="lazy"></div>
 <div class="job"><b>Technical Consultant · UNC AI Consulting</b><span>Sept 2025 – May 2026 · Chapel Hill, NC</span><ul><li>Designed AI agents automating 3 workflows for Meals on Wheels and PORCH, saving an estimated <b>40 hours/week</b></li></ul></div>
@@ -777,7 +780,7 @@ function blip(f,v){if(!sound||!ac())return;const o=AC.createOscillator(),g=AC.cr
 function whir(sec){if(!sound||!ac())return;const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';f.type='lowpass';f.frequency.value=500;const t=AC.currentTime;o.frequency.setValueAtTime(55,t);o.frequency.linearRampToValueAtTime(140,t+sec*.35);o.frequency.linearRampToValueAtTime(48,t+sec);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.25);g.gain.setValueAtTime(.07,t+sec*.7);g.gain.exponentialRampToValueAtTime(.0001,t+sec);o.connect(f).connect(g).connect(AC.destination);o.start();o.stop(t+sec+.05)}
 $('#snd').onclick=e=>{sound=!sound;e.target.textContent='sfx: '+(sound?'on':'off');e.target.setAttribute('aria-pressed',sound)};
 /* elevator music: an original upbeat, bouncy game-lobby loop synthesized live */
-let musOn=true,mus=null;
+let musOn=false,mus=null;
 const hz=n=>440*Math.pow(2,(n-69)/12);
 const CH=[[60,64,67,71],[57,60,64,67],[62,65,69,72],[55,59,62,65],[53,57,60,64],[52,55,59,62],[62,65,69,72],[55,59,62,65]];
 const BS=[36,45,38,43,41,40,38,43];
@@ -863,7 +866,8 @@ async function closeWin(){
 }
 
 $('#tablet').addEventListener('click',openTablet);$('#mTab').onclick=openTablet;
-$('#xBtn').onclick=closeTablet;$('#equip').onclick=equip;$('#mClose').onclick=closeWin;$('#mBack').onclick=backToTablet;
+$('#xBtn').onclick=closeTablet;$('#equip').onclick=equip;$('#mClose').onclick=closeWin;
+$('#resBtn').onclick=()=>{if(body.classList.contains('busy'))return;const f=FITS[0];openWin(f.sec,f.img,f.cap,f.file,BODY.resume,$('#resBtn'),false)};$('#mBack').onclick=backToTablet;
 mw.addEventListener('click',e=>{if(e.target===mw)closeWin()});
 function openGallery(el){
   if(body.classList.contains('busy'))return;blip(740,.05);
