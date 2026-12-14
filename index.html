@@ -349,6 +349,7 @@ body.busy #resBtn{opacity:0;pointer-events:none}
 <rect x="-400" y="-200" width="2700" height="1400" fill="url(#vig)" pointer-events="none"/>
 </svg>
 </div></div></div>
+<div id="swipe">&larr; swipe to look around the room &rarr;</div>
 
 <div id="tip"></div>
 <button id="resBtn" aria-label="Open my resume">resume</button>
@@ -484,6 +485,23 @@ input,textarea{width:100%;font:16px Nunito,sans-serif;border:3px solid var(--ink
  .pol{padding:18px}.pol figure{width:min(55%,220px)}.pol figcaption{font-size:18px}
  #win{max-height:calc(100vh - 20px)}#mWrap{padding:10px}
 }
+@media (max-height:500px) and (orientation:landscape){
+ #hint{display:none}
+ #hud{bottom:8px;gap:6px}#hud button,#hud a{padding:4px 12px;font-size:13px;min-height:34px;white-space:nowrap}
+ #found,#snd{display:none!important}
+ #resBtn{top:8px;right:8px;padding:4px 14px;font-size:14px;min-height:36px}
+ #mTab{display:inline-block}
+ #tabDev{width:min(94vw,760px);height:92vh;aspect-ratio:auto;padding:8px}
+ #scr{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)!important}
+ .bar{grid-column:1/-1}#stage{grid-row:2;grid-column:1;grid-template-columns:auto minmax(0,1fr) auto}.side{display:none}
+ .foot{grid-row:2;grid-column:2;align-content:center}
+ .arw{width:42px}#oname{font-size:20px}#equip{padding:8px 22px;font-size:17px}
+ .tb i{display:none}.tb{padding:6px 10px}.tb h2{font-size:16px}
+ #win{max-height:calc(100vh - 16px)}#mWrap{padding:8px}
+}
+#swipe{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:20;background:rgba(43,27,42,.85);color:#fff;border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font:600 13px Fredoka,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .5s;display:none}
+#vp.pan~#swipe{display:block}
+body.busy #swipe{opacity:0}
 </style>
 <div id="mWrap" aria-hidden="true">
   <div id="win" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -619,7 +637,7 @@ projects:`<div class="cards">
 about:`<h3>Hi, I'm Akshita!</h3><p>I'm a Data Science student at UNC Chapel Hill (AI &amp; ML concentration, Statistics minor) who loves building things that make life easier. I'm a big routine person, and I'm always hunting for the next thing I can automate so my days run a little smoother.</p><p>I love learning, trying new things, traveling, and I put a <b>BIG</b> emphasis on food.</p>
 <h3>Currently</h3><p>Looking for Summer 2027 data engineering internships, and always down to team up on a project. Reach me at <a href="mailto:akpadala@unc.edu">akpadala@unc.edu</a> or on <a href="https://www.linkedin.com/in/akshitapadala">LinkedIn</a>.</p>`,
 contact:`<h3>Say hi</h3><p>Email: <a href="mailto:akpadala@unc.edu">akpadala@unc.edu</a> · <a href="mailto:akshitapadala0908@gmail.com">akshitapadala0908@gmail.com</a><br><a href="https://www.linkedin.com/in/akshitapadala">LinkedIn</a> · <a href="https://github.com/akpadala">GitHub</a> · <a href="https://www.instagram.com/akshita.padala/">Instagram</a></p>
-<form id="cf"><label for="cn">Name</label><input id="cn" required autocomplete="name"><label for="ce">Email</label><input id="ce" type="email" required autocomplete="email"><label for="cm">Message</label><textarea id="cm" rows="4" required></textarea><button class="go">send it</button><div id="sent" role="status"></div></form>`
+<form id="cf"><label for="cn">Name</label><input id="cn" required autocomplete="name"><label for="ce">Email</label><input id="ce" type="email" required autocomplete="email"><label for="cm">Message</label><textarea id="cm" rows="4" required></textarea><button class="go">write the email</button><div id="sent" role="status"></div></form>`
 };
 const GAL=[
  {img:'img/wall-fidelity.jpg',who:'Fidelity intern crew',cap:'Summer 2026 in Durham'},
@@ -865,7 +883,10 @@ function openWin(title,img,cap,file,html,fromEl,fromTab,wide){
   win.style.transform=`translate(${dx}px,${dy}px) scale(.06) rotate(-10deg)`;win.style.opacity='0';
   void win.offsetWidth;win.classList.add('pop');win.style.transform='none';win.style.opacity='1';
   blip(660,.05);setTimeout(()=>blip(990,.05),90);
-  const cf=$('#cf');if(cf)cf.onsubmit=e=>{e.preventDefault();$('#sent').textContent='Sent! (demo for now: this gets wired to real email when the site goes live)';cf.reset()};
+  const cf=$('#cf');if(cf)cf.onsubmit=e=>{e.preventDefault();const to=$('#mBody a[href^="mailto:"]').getAttribute('href').slice(7);
+    const sub='Hi Akshita, from '+$('#cn').value,bod=$('#cm').value+'\n\n'+$('#cn').value+' ('+$('#ce').value+')';
+    location.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(bod);
+    $('#sent').textContent='Opening your email app with your message ready to send. If nothing opens, email me at '+to+'.'};
   $('#mClose').focus();
 }
 async function backToTablet(){
@@ -917,6 +938,7 @@ for(const el of document.querySelectorAll('[data-tip]')){
   el.addEventListener('pointerleave',()=>tip.classList.remove('on'));
 }
 setTimeout(()=>{$('#hint').style.opacity='0'},14000);
+{const sw=$('#swipe'),hide=()=>{sw.style.opacity='0'};vp.addEventListener('scroll',()=>setTimeout(hide,1200),{once:true});setTimeout(hide,9000)}
 }
 </script>
 </body>
