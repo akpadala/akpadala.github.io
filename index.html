@@ -469,8 +469,22 @@ input,textarea{width:100%;font:16px Nunito,sans-serif;border:3px solid var(--ink
 .gnav button{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:linear-gradient(180deg,#ff8cc0,#FF2A85);color:#fff;font:700 24px Fredoka,sans-serif;box-shadow:0 3px 0 var(--ink)}
 .ff{padding-left:20px;margin:0 0 8px}.ff li{margin-bottom:8px}
 @media (max-width:760px){.split{grid-template-columns:1fr}.pol{border-right:0;border-bottom:4px dashed rgba(43,27,42,.25);padding:22px}.pol figure{width:min(70%,260px)}}
-</style>
 
+@media (max-width:640px){
+ #hud{left:8px;right:8px;bottom:10px;gap:6px;flex-wrap:nowrap;justify-content:center}
+ #hud button,#hud a{padding:6px 12px;font-size:13px;min-height:38px;white-space:nowrap}
+ #found,#snd{display:none!important}
+ #resBtn{top:10px;right:10px;padding:6px 16px;font-size:15px}
+ #tabDev{width:94vw;height:min(86vh,760px);aspect-ratio:auto;padding:10px}
+ #stage{grid-template-columns:auto minmax(0,1fr) auto;padding:0 6px}
+ .arw{width:46px}
+ #oname{font-size:22px}
+ .tb{gap:6px;padding:8px 10px}.tb i{display:none}.tb h2{font-size:16px;margin-left:0}
+ #mBack,#mClose{font-size:13px;padding:2px 10px;min-height:36px}
+ .pol{padding:18px}.pol figure{width:min(55%,220px)}.pol figcaption{font-size:18px}
+ #win{max-height:calc(100vh - 20px)}#mWrap{padding:10px}
+}
+</style>
 <div id="mWrap" aria-hidden="true">
   <div id="win" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="tb"><i></i><i></i><i></i><h2 id="mTitle"></h2><button id="mBack">back to outfits</button><button id="mClose">close</button></div>
